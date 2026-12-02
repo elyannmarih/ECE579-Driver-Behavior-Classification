@@ -1,0 +1,54 @@
+{
+  "evaluated_at_utc": "2026-12-02T18:54:14.870713+00:00",
+  "test_driver": "D6",
+  "n_test": 895,
+  "n_train": 5316,
+  "class_order": [
+    "NORMAL",
+    "DROWSY",
+    "AGGRESSIVE"
+  ],
+  "class_counts": {
+    "NORMAL": 358,
+    "DROWSY": 356,
+    "AGGRESSIVE": 181
+  },
+  "metrics": {
+    "random_forest": {
+      "accuracy": 0.5597765363128492,
+      "precision": 0.5557566774464008,
+      "recall": 0.5660460748487983,
+      "macro_f1": 0.5486852136314502,
+      "f1_normal": 0.5266666666666666,
+      "f1_drowsy": 0.6216931216931217,
+      "f1_aggressive": 0.4976958525345622
+    },
+    "gradient_boosting": {
+      "accuracy": 0.5754189944134078,
+      "precision": 0.5676300984528834,
+      "recall": 0.5708239885334233,
+      "macro_f1": 0.5667286709143226,
+      "f1_normal": 0.5866261398176292,
+      "f1_drowsy": 0.5938748335552596,
+      "f1_aggressive": 0.5196850393700787
+    }
+  },
+  "selected_parameters": {
+    "random_forest": {
+      "class_weight": "balanced",
+      "max_depth": 14,
+      "max_features": 0.5,
+      "min_samples_leaf": 4,
+      "min_samples_split": 6,
+      "n_estimators": 363
+    },
+    "gradient_boosting": {
+      "n_estimators": 300,
+      "learning_rate": 0.05
+    }
+  },
+  "frozen_protocol_sha256": "60d54f7b6c196ce908bfe230b8a63620fc9054ef65bbf27b9ceda32a29e98173",
+  "test_input_sha256": "b332b646cd6f10436a4836a9a74551b8ebf6f8fe524085805ec835f5db3f8bd8",
+  "evaluation_runtime_seconds": 0.4728824000339955,
+  "interpretation": "Single held-out driver. No across-driver SD is available for D6. No tuning on D6."
+}

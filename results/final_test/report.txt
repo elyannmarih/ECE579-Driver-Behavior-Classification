@@ -1,0 +1,8 @@
+Final held-out evaluation: D6
+Train: 5316 windows from D1-D5; test: 895 windows.
+Parameters selected and models frozen before loading D6.
+
+random_forest: accuracy=0.559777, macro-F1=0.548685, precision=0.555757, recall=0.566046
+gradient_boosting: accuracy=0.575419, macro-F1=0.566729, precision=0.567630, recall=0.570824
+
+Single held-out driver. No across-driver SD is available for D6. No tuning on D6.

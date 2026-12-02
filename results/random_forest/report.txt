@@ -1,0 +1,22 @@
+Random Forest - nested LODO (D1-D5)
+Nested LODO: select by mean inner macro-F1 across four training drivers; ties use first sampled candidate. Refit on four, evaluate fifth.
+D6 was not used. The original results/random_forest_result.txt is a historical non-nested result.
+Mean +/- sample SD across held-out drivers (ddof=1):
+accuracy: 0.542326 +/- 0.097104
+precision: 0.544269 +/- 0.100634
+recall: 0.526450 +/- 0.101747
+macro_f1: 0.517061 +/- 0.104125
+
+driver  n_train  n_test class_weight  max_depth max_features  min_samples_leaf  min_samples_split  n_estimators  inner_macro_f1  accuracy  precision   recall  macro_f1  f1_normal  f1_drowsy  f1_aggressive  runtime_seconds
+    D1     4351     965     balanced         12         sqrt                 3                  8           451        0.510710  0.416580   0.406619 0.405777  0.399502   0.431555   0.477795       0.289157        88.971601
+    D2     4252    1064     balanced         12         sqrt                 4                  5           479        0.457545  0.664474   0.662190 0.659789  0.658177   0.690399   0.583333       0.700800        87.319200
+    D3     4227    1089          NaN         13         sqrt                 4                  9           251        0.522663  0.513315   0.541682 0.472819  0.467199   0.637011   0.377953       0.386635        84.427211
+    D4     4178    1138     balanced         12         sqrt                 4                  5           479        0.461657  0.611599   0.616257 0.598668  0.588530   0.681685   0.463878       0.620027        84.868747
+    D5     4256    1060     balanced         12         sqrt                 3                  8           451        0.522008  0.505660   0.494598 0.495199  0.471897   0.664530   0.328972       0.422188        86.379547
+
+Confusion matrix (rows actual, columns predicted):
+                   Predicted NORMAL  Predicted DROWSY  Predicted AGGRESSIVE
+Actual NORMAL                  1523               395                   354
+Actual DROWSY                   630               654                   352
+Actual AGGRESSIVE               445               240                   723
+Total runtime including loading: 7.22 minutes

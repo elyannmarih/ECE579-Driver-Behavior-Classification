@@ -1,6 +1,6 @@
 # ECE 579 — Driver Behavior Classification
 
-Technical reproduction instructions for the majority-class baseline, acceleration-threshold baseline, Logistic Regression, Gradient Boosting, window-size sensitivity experiments, and D5 error analysis. These workflows use D1–D5 only. D6 remains reserved and is not needed for any command below.
+Technical reproduction instructions for the majority-class baseline, acceleration-threshold baseline, Logistic Regression, Random Forest, Gradient Boosting, window-size sensitivity experiments, and D5 error analysis. Development workflows use D1–D5 only. The separate final-test workflow below evaluates frozen RF and GB models on D6.
 
 ## Environment
 
@@ -26,7 +26,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` pins NumPy 2.2.4, pandas 3.0.2, scikit-learn 1.8.0, and Matplotlib 3.10.6. These are direct dependency pins, not a complete lockfile for all transitive dependencies. Saved Python and package versions are recorded in the Gradient Boosting and sensitivity `summary.json` files. No GPU requirement is recorded.
+`requirements.txt` pins NumPy 2.2.4, pandas 3.0.2, scikit-learn 1.8.0, Matplotlib 3.10.6, and SciPy 1.16.2 (used directly by Random Forest's parameter sampler). These are direct dependency pins, not a complete lockfile for all transitive dependencies. Saved Python and package versions are recorded in model `summary.json` files. No GPU requirement is recorded.
 
 ## Dataset source and restrictions
 
@@ -89,6 +89,26 @@ python -B src/acceleration_threshold_baseline.py
 Both commands print results and leave existing result files unchanged. They resolve `data/train/` relative to the working directory, so run them from the repository root. Both evaluate each driver against the other four training drivers.
 
 The majority baseline selects the training majority label. The threshold baseline selects a threshold from 0.020 to 0.150 g in 0.001 g increments using training-driver macro-F1 on peak absolute filtered longitudinal acceleration. It predicts only NORMAL or AGGRESSIVE; it is not a multiclass linear statistical-feature model. Existing reference outputs are recorded in `results/gradient_boosting/baseline_comparison.txt`.
+
+## Random Forest
+
+```text
+python -B src/random_forest.py --jobs 6
+python -B tests/test_random_forest.py
+python -B tests/verify_random_forest_results.py
+```
+
+The first command regenerates `results/random_forest/{lodo_folds.csv,hyperparameter_selection.csv,hyperparameter_inner_scores.csv,confusion_matrix.csv,predictions.csv,summary.json,report.txt}`. Five outer folds each exclude one driver before tuning. Within each fold, `RandomizedSearchCV` uses leave-one-driver-out on the remaining four drivers, selects highest mean inner macro-F1, refits on those four, and predicts the excluded driver. The 30 sampled configurations, random state 42, and original feature order are preserved. This requires 600 inner fits plus five refits. Search workers default to four; `--jobs` accepts 1–6, and each forest uses one worker.
+
+Original inclusive search ranges are trees 100–499, maximum depth 3–14, minimum split size 2–9, minimum leaf size 1–4, maximum features `sqrt`/`log2`/0.5, and class weight `None`/`balanced`. Every outer fold uses the same 30 candidates; ties select the first sampled candidate. RF's search budget is 30 configurations versus GB's six; both use driver-separated inner selection and outer evaluation.
+
+The 45 features retain their original stats-major order: nine channel means, nine population standard deviations (`ddof=0`), minima, maxima, and absolute peaks. No cross-window preprocessing is fitted. Output class order is NORMAL, DROWSY, AGGRESSIVE, matching GB. Summaries use unweighted means and sample SD (`ddof=1`) across drivers. Saved predictions contain only driver, zero-based processed-file row, true class, and predicted class; no signals or source timestamps. `summary.json` records versions, runtime, input hashes, selected parameters, and a CRLF-to-LF-normalized source hash.
+
+The historical `results/random_forest_result.txt` is preserved, but its non-nested development scores are superseded for the final model comparison by the new nested results. D6 is not read. The test command checks actual small-model search isolation, retained features/candidates, selection and metric reconstruction, and import safety without loading project data.
+
+The saved-result verifier is read-only. It independently rebuilds metrics and the confusion matrix from every prediction, matches true labels and row order against the five development CSVs, checks all 600 inner scores and 150 candidate records, and verifies input/source hashes. Run it after generating the nested results.
+
+To regenerate the two slide charts, run `python -B src/random_forest_figures.py`. It reads the saved RF/GB folds and writes `results/random_forest/figures/{model-comparison.png,by-driver.png}`. Baseline values are the reference means/SDs documented in `results/gradient_boosting/baseline_comparison.txt`. The comparison chart includes sample-SD error bars; the per-driver chart shows RF and GB together.
 
 ## Gradient Boosting
 
@@ -180,7 +200,7 @@ python -B src/reproduce_figures.py --verify
 
 The older complete `tests/verify_gradient_boosting.py` entry point also probes whether a reserved D6 path exists and trains one real Gradient Boosting fold. It is intentionally not part of the strict no-D6-access, no-retraining command set above. Its source remains unchanged.
 
-Gradient Boosting, Logistic Regression, sensitivity, error-analysis, and figure-wrapper paths derive from their script locations. Existing majority and threshold baseline scripts use repository-relative paths. No required command needs a personal absolute path. Teammate implementations are outside this reproduction workflow and are left unchanged.
+Random Forest, Gradient Boosting, Logistic Regression, sensitivity, error-analysis, and figure-wrapper paths derive from their script locations. Existing majority and threshold baseline scripts use repository-relative paths. No required command needs a personal absolute path. The unfinished SVM implementation is outside this reproduction workflow.
 
 ## Multiclass linear baseline
 
@@ -219,3 +239,24 @@ Recorded outer-fold results from `results/logistic_regression/lodo_folds.csv`:
 | D5 | 0.1 | None | 0.532075 | 0.472670 |
 
 Mean accuracy is 0.474049 with sample SD 0.074180; mean macro-F1 is 0.450640 with sample SD 0.070507. This run recorded 23.812 seconds wall time and 23.172 seconds CPU time. All 125 fits converged; the maximum iteration count was 328 and there were no exactly tied best configurations. Every fitted scaler's recorded mean/variance discrepancy from its training rows was zero. The eight linear-baseline tests check split isolation, scaling, convergence handling, exact-tie handling, and consistency of the saved selections and metrics.
+
+## Final held-out evaluation: D6
+
+The primary comparison keeps five-second windows and each model's existing feature order and search space. Final parameter selection uses leave-one-driver-out validation across D1–D5: each selection fit trains on four development drivers and validates on the fifth. RF uses the same 30 candidates and seed 42; GB uses the same six configurations. The selected models are then fitted on all 5,316 development windows and frozen before D6 is loaded. These selection scores are development scores, separate from the final test metrics.
+
+The execution order is:
+
+```text
+python -B tests/test_final_test.py
+python -B -u src/final_test.py train --jobs 6
+python -B tests/verify_final_test_results.py --selection-only
+python -B tests/verify_d6_preprocessing.py
+python -B -u src/final_test.py evaluate
+python -B tests/verify_final_test_results.py
+```
+
+The preprocessing check finds sibling UAH-DriveSet directories or accepts repeated `--uah-root` arguments. It requires a frozen protocol before inspecting D6 and compares the processed CSV against consecutive 50-sample windows from the original sessions, including labels and discarded session tails. It never changes the data or models.
+
+The training phase performs 151 RF fits and 11 GB fits (GB reuses staged predictions for its three estimator counts). It writes selection records and `results/final_test/frozen_protocol.json`, including parameter choices, input/source hashes, model hashes, versions and freeze time. Serialized models are local checkpoints under ignored `data/final_models/`. Only locally generated checkpoints matching the recorded hashes are loaded. The evaluation phase predicts D6 once with each model and saves `predictions.csv`, both confusion matrices, `per_class.csv`, `summary.json` and `report.txt` under `results/final_test/`. No tuning is performed on D6, and there is no across-driver SD for this single held-out driver.
+
+Existing frozen experiments and started evaluations are not overwritten. For an independent reproduction, retain the archived experiment and use a separate experimental copy with an empty `results/final_test/` directory and the same pinned environment and input data. Checkpoints are not committed with the repository; the hash verifier requires the original local checkpoints or a complete reproduced experiment with its own manifest. `tests/verify_final_test_results.py` is read-only: it checks all development selection scores, selected parameters, source/input/model hashes, freeze-before-test ordering, every test label and prediction, manual metric reconstruction, and exact sensor-window overlap between development and test data.

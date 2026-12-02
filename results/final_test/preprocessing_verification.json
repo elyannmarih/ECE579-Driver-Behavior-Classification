@@ -1,0 +1,27 @@
+{
+  "verified": true,
+  "windows_compared": 895,
+  "original_sessions": 5,
+  "session_tails_discarded": 125,
+  "max_abs_sensor_difference": 0.0,
+  "labels_match": true,
+  "negative_time_steps": 1,
+  "timestamp_anomalies": [
+    {
+      "session_number": 2,
+      "label": "DROWSY",
+      "delta_seconds": -9.730000000000018,
+      "sample_index_before": 10564,
+      "test_window_index": 414,
+      "within_one_window": true
+    }
+  ],
+  "frozen_protocol_sha256": "60d54f7b6c196ce908bfe230b8a63620fc9054ef65bbf27b9ceda32a29e98173",
+  "raw_sha256_in_chronological_order": [
+    "01d9c0f99544367dc43a39f08fb8d3adcdcf7c10811a524f43b399d5f257f5b8",
+    "a369dcdd8e6b1a2cacef8a726f26b5d1852c5ee9ea3d708ee85f38be9530edb9",
+    "99f77c417e5514eebd2210b31fbce19177074e8f9921c413ae4c0a9c1e8defe4",
+    "acf5a1f19bc689d985ad7656c3778a67e34792eeb44e11045ed4e306172847de",
+    "81c38a26c5e95d6c85bfa8162bdc906c83919dd4223150480549de9954e2c5c4"
+  ]
+}

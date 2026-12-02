@@ -1,0 +1,59 @@
+{
+  "verified": true,
+  "test_windows": 895,
+  "training_windows": 5316,
+  "exact_train_test_window_duplicates": 0,
+  "duplicated_windows_within_d6": 0,
+  "models": {
+    "random_forest": {
+      "metrics": {
+        "accuracy": 0.5597765363128492,
+        "precision": 0.5557566774464008,
+        "recall": 0.5660460748487983,
+        "macro_f1": 0.5486852136314502
+      },
+      "confusion_matrix": [
+        [
+          158,
+          112,
+          88
+        ],
+        [
+          64,
+          235,
+          57
+        ],
+        [
+          20,
+          53,
+          108
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "metrics": {
+        "accuracy": 0.5754189944134078,
+        "precision": 0.5676300984528834,
+        "recall": 0.5708239885334233,
+        "macro_f1": 0.5667286709143226
+      },
+      "confusion_matrix": [
+        [
+          193,
+          113,
+          52
+        ],
+        [
+          84,
+          223,
+          49
+        ],
+        [
+          23,
+          59,
+          99
+        ]
+      ]
+    }
+  }
+}

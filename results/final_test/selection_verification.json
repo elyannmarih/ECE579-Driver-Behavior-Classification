@@ -1,0 +1,18 @@
+{
+  "selection_verified": true,
+  "d6_read": false,
+  "selected_parameters": {
+    "random_forest": {
+      "class_weight": "balanced",
+      "max_depth": 14,
+      "max_features": 0.5,
+      "min_samples_leaf": 4,
+      "min_samples_split": 6,
+      "n_estimators": 363
+    },
+    "gradient_boosting": {
+      "n_estimators": 300,
+      "learning_rate": 0.05
+    }
+  }
+}
