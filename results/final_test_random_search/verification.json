@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "selection_candidates": 30,
+  "validation_scores": 150,
+  "test_windows": 895,
+  "replayed_gb_predictions": 895,
+  "rf_predictions_unchanged": true,
+  "d6_used_for_selection": false,
+  "prior_d6_evaluation": true
+}

@@ -1,5 +1,6 @@
 """Recreate the D6 per-class recall chart from verified saved results."""
 from pathlib import Path
+import argparse
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -10,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    source = ROOT / 'results/final_test'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--results-dir', type=Path, default=ROOT / 'results/final_test')
+    source = parser.parse_args().results_dir
     rows = pd.read_csv(source / 'per_class.csv')
     labels = ['NORMAL', 'DROWSY', 'AGGRESSIVE']
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11,

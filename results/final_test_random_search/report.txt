@@ -1,0 +1,5 @@
+D6 final comparison: 30-candidate selection per model
+D6 was previously evaluated with six-setting GB. The revised GB search uses D1-D5 only, with parameters frozen before reevaluation. RF is unchanged. No adjustments based on this D6 result; one driver provides no across-driver SD.
+
+random_forest: accuracy=0.559777, macro-F1=0.548685
+gradient_boosting: accuracy=0.586592, macro-F1=0.576607

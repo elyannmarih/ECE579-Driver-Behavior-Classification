@@ -1,0 +1,62 @@
+{
+  "evaluated_at_utc": "2026-12-02T22:59:44.086687+00:00",
+  "test_driver": "D6",
+  "n_test": 895,
+  "n_train": 5316,
+  "class_order": [
+    "NORMAL",
+    "DROWSY",
+    "AGGRESSIVE"
+  ],
+  "class_counts": {
+    "NORMAL": 358,
+    "DROWSY": 356,
+    "AGGRESSIVE": 181
+  },
+  "metrics": {
+    "random_forest": {
+      "accuracy": 0.5597765363128492,
+      "precision": 0.5557566774464008,
+      "recall": 0.5660460748487983,
+      "macro_f1": 0.5486852136314502,
+      "f1_normal": 0.5266666666666666,
+      "f1_drowsy": 0.6216931216931217,
+      "f1_aggressive": 0.4976958525345622
+    },
+    "gradient_boosting": {
+      "accuracy": 0.5865921787709497,
+      "precision": 0.5745417732310316,
+      "recall": 0.5846875851464874,
+      "macro_f1": 0.5766068589798571,
+      "f1_normal": 0.5963855421686747,
+      "f1_drowsy": 0.6160220994475138,
+      "f1_aggressive": 0.5174129353233831
+    }
+  },
+  "selected_parameters": {
+    "random_forest": {
+      "class_weight": "balanced",
+      "max_depth": 14,
+      "max_features": 0.5,
+      "min_samples_leaf": 4,
+      "min_samples_split": 6,
+      "n_estimators": 363
+    },
+    "gradient_boosting": {
+      "learning_rate": 0.030710573677773714,
+      "max_depth": 5,
+      "max_features": "log2",
+      "min_samples_leaf": 3,
+      "min_samples_split": 9,
+      "n_estimators": 288,
+      "subsample": 0.7
+    }
+  },
+  "frozen_protocol_sha256": "e9aa619678586150b64c9cc281af4ff6dab989e4ea46d375613f48ca0f74402e",
+  "test_input_sha256": "b332b646cd6f10436a4836a9a74551b8ebf6f8fe524085805ec835f5db3f8bd8",
+  "rf_model_sha256": "db9370f522faacc9ccb3dcbca55b2736798b4ce1088e57ba989b538d2ceae3b1",
+  "archived_rf_predictions_sha256": "a813ddef71b4e6a2952014e0fb0a0eb9c1897ad992e482ef0dd552336f6a2673",
+  "prior_d6_evaluation": true,
+  "d6_used_for_selection": false,
+  "interpretation": "D6 was previously evaluated with six-setting GB. The revised GB search uses D1-D5 only, with parameters frozen before reevaluation. RF is unchanged. No adjustments based on this D6 result; one driver provides no across-driver SD."
+}

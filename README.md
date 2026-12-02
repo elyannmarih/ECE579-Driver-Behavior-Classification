@@ -109,7 +109,7 @@ python -B tests/verify_random_forest_results.py
 
 The first command regenerates `results/random_forest/{lodo_folds.csv,hyperparameter_selection.csv,hyperparameter_inner_scores.csv,confusion_matrix.csv,predictions.csv,summary.json,report.txt}`. Five outer folds each exclude one driver before tuning. Within each fold, `RandomizedSearchCV` uses leave-one-driver-out on the remaining four drivers, selects highest mean inner macro-F1, refits on those four, and predicts the excluded driver. The 30 sampled configurations, random state 42, and original feature order are preserved. This requires 600 inner fits plus five refits. Search workers default to four; `--jobs` accepts 1–6, and each forest uses one worker.
 
-Original inclusive search ranges are trees 100–499, maximum depth 3–14, minimum split size 2–9, minimum leaf size 1–4, maximum features `sqrt`/`log2`/0.5, and class weight `None`/`balanced`. Every outer fold uses the same 30 candidates; ties select the first sampled candidate. RF's search budget is 30 configurations versus GB's six; both use driver-separated inner selection and outer evaluation.
+Original inclusive search ranges are trees 100–499, maximum depth 3–14, minimum split size 2–9, minimum leaf size 1–4, maximum features `sqrt`/`log2`/0.5, and class weight `None`/`balanced`. Every outer fold uses the same 30 candidates; ties select the first sampled candidate. The primary comparison uses 30 configurations per ensemble; both use driver-separated inner selection and outer evaluation.
 
 The 45 features retain their original stats-major order: nine channel means, nine population standard deviations (`ddof=0`), minima, maxima, and absolute peaks. No cross-window preprocessing is fitted. Output class order is NORMAL, DROWSY, AGGRESSIVE, matching GB. Summaries use unweighted means and sample SD (`ddof=1`) across drivers. Saved predictions contain only driver, zero-based processed-file row, true class, and predicted class; no signals or source timestamps. `summary.json` records versions, runtime, input hashes, selected parameters, and a CRLF-to-LF-normalized source hash.
 
@@ -119,7 +119,7 @@ The saved-result verifier is read-only. It independently rebuilds metrics and th
 
 To regenerate the two slide charts, run `python -B src/random_forest_figures.py`. It reads the saved RF/GB folds and writes `results/random_forest/figures/{model-comparison.png,by-driver.png}`. Baseline values are the reference means/SDs documented in `results/gradient_boosting/baseline_comparison.txt`. The comparison chart includes sample-SD error bars; the per-driver chart shows RF and GB together.
 
-## Gradient Boosting
+## Gradient Boosting: six-setting reference analyses
 
 ```text
 python -B src/gradient_boosting.py
@@ -130,6 +130,24 @@ This regenerates `results/gradient_boosting/{lodo_folds.csv,hyperparameter_selec
 Features are mean, population standard deviation (`ddof=0`), minimum, maximum, and peak absolute value for each of nine channels: 45 values per window. There is no feature scaling in this implementation. The existing search uses 100/200/300 estimators and learning rates 0.05/0.10; maximum depth=3 and random state=42. Selection maximizes mean inner macro-F1, breaking ties by fewer estimators then lower learning rate. Headline scores are unweighted means across the five held-out drivers, with sample SD (`ddof=1`).
 
 Full reproduction commands overwrite their documented outputs. Use a separate working copy when preserving the saved artifacts byte-for-byte is necessary. The lightweight checks and figure-copy workflow below preserve them.
+
+## Ensemble comparison with 30 configurations per model
+
+```text
+python -B tests/test_gradient_boosting_random_search.py
+python -B src/gradient_boosting_random_search.py --jobs 6
+python -B tests/verify_random_forest_results.py
+python -B tests/verify_gradient_boosting_random_search.py
+python -B src/compare_ensemble_searches.py
+```
+
+This D1–D5 experiment compares the verified RF search with a 30-candidate randomized GB search. Both use the same 5,316 five-second windows, the same 45 statistical features (retaining each implementation's feature order), five outer driver folds, four inner driver folds, mean inner macro-F1 selection, seed 42, and first-sampled-candidate tie breaking. Each model evaluates 600 inner fits and five outer refits. The RF results are reused only after verifying the source, input hashes, candidate count, predictions, and selection records. No additional RF training is needed to compare the unchanged protocol.
+
+GB samples these model-specific ranges: 100–499 boosting stages; a log-uniform learning rate from 0.01 to 0.20; depth 1–5; minimum split size 2–9; minimum leaf size 1–4; maximum features `None`/`sqrt`/`log2`/0.5; and subsample 0.70/0.85/1.00. Its default log-loss objective and seed 42 are retained, with no early stopping or feature scaling. GB depth varies over shallow trees appropriate to additive boosting; RF retains its original depth range. Equal candidate counts match the number of configurations evaluated, not compute time or identical parameter spaces. The complete candidate list, ranges, software versions, and source hashes are saved in `search_manifest.json` before any fit, with no changes based on the resulting scores.
+
+The runner writes only `results/gradient_boosting_random_search/` and refuses to overwrite an existing run. Use `--output-dir results/gradient_boosting_random_search_reproduction` for another run. Its dataset access guard permits only the five exact D1–D5 CSVs. Feature equivalence to RF is checked with `rtol=atol=1e-12`, allowing only floating-point reduction-order differences. Per-driver checkpoints, all 600 inner scores, all 150 candidate records, and all 5,316 outer predictions are saved. The independent verifier reconstructs every metric, checks candidate selection, confirms identical test rows to RF, and validates the hashes.
+
+The comparison command produces `results/ensemble_comparison/{model_comparison.csv,by_driver.csv,model_comparison.png,by_driver.png,comparison.md}`. Means are unweighted across drivers; error bars are sample SD, not confidence intervals. This development experiment does not read D6. The final-test workflow below evaluates the 30-candidate GB procedure on D6. The separate GB window-size/error analyses retain their six-configuration reference protocol and must not be attributed to the expanded search.
 
 ## Window-size sensitivity: 2, 5, and 7 seconds
 
@@ -249,9 +267,33 @@ Recorded outer-fold results from `results/logistic_regression/lodo_folds.csv`:
 
 Mean accuracy is 0.474049 with sample SD 0.074180; mean macro-F1 is 0.450640 with sample SD 0.070507. This run recorded 23.812 seconds wall time and 23.172 seconds CPU time. All 125 fits converged; the maximum iteration count was 328 and there were no exactly tied best configurations. Every fitted scaler's recorded mean/variance discrepancy from its training rows was zero. The eight linear-baseline tests check split isolation, scaling, convergence handling, exact-tie handling, and consistency of the saved selections and metrics.
 
-## Final held-out evaluation: D6
+## Final comparison on D6: 30 configurations per ensemble
 
-The primary comparison keeps five-second windows and each model's existing feature order and search space. Final parameter selection uses leave-one-driver-out validation across D1–D5: each selection fit trains on four development drivers and validates on the fifth. RF uses the same 30 candidates and seed 42; GB uses the same six configurations. The selected models are then fitted on all 5,316 development windows and frozen before D6 is loaded. These selection scores are development scores, separate from the final test metrics.
+Final GB selection uses the same 30 sampled candidates, seed 42, five-second features and macro-F1 metric as the primary development study. Five-fold leave-one-driver-out validation across D1–D5 selects the configuration, which is refitted on all 5,316 development windows and saved before evaluation on the 895 D6 windows. This adds 150 validation fits and one refit. RF retains its verified 30-candidate configuration and frozen model; the workflow checks that its D6 predictions are identical to the archived predictions.
+
+```text
+python -B src/final_test_random_search.py train --jobs 6
+python -B src/final_test_random_search.py evaluate
+python -B tests/verify_final_test_random_search.py
+python -B src/final_test_figures.py --results-dir results/final_test_random_search
+```
+
+Run this after the archived workflow below has produced the verified RF checkpoint and D6 preprocessing. The new runner records the candidate list and selection rule before fitting and blocks D6 access during training. It writes selection scores, frozen provenance, predictions, confusion matrices, per-class metrics and the final summary to `results/final_test_random_search/`. Models remain local under ignored `data/final_models_random_search/`. Existing runs cannot be overwritten; use matching `--output-dir` and `--model-dir` arguments for a separate reproduction. The saved-result verifier targets the delivered default run and reconstructs all 150 validation scores and 895 test predictions, checks hashes, and replays inference without training.
+
+D6 had previously been evaluated when GB used the six-setting search. To match the primary 30-candidate comparison, GB was selected again using D1–D5 only, frozen and reevaluated on D6. No parameters were adjusted from the new D6 result. This is a reevaluation of a previously inspected test driver, not a first-use untouched holdout. The archived six-setting results remain under `results/final_test/`; the current main comparison is under `results/final_test_random_search/`.
+
+The selected GB configuration has 288 stages, learning rate 0.030710573677773714, depth 5, `max_features=log2`, minimum leaf size 3, minimum split size 9 and subsample 0.70. Selection plus refitting took 5.81 minutes with six workers. The independent verifier passed for all 150 validation scores and 895 predictions. Final D6 results are:
+
+| Model | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Random Forest | 0.5598 | 0.5487 |
+| Gradient Boosting | 0.5866 | 0.5766 |
+
+GB leads these aggregate scores on D6, while RF retains higher DROWSY and AGGRESSIVE recall. These are descriptive results for one test driver, with no across-driver SD.
+
+## Archived D6 workflow: six-setting GB and unchanged RF
+
+This archived comparison keeps five-second windows and each model's original feature order and search space. Final parameter selection uses leave-one-driver-out validation across D1–D5: each selection fit trains on four development drivers and validates on the fifth. RF uses 30 candidates and seed 42; reference GB uses six configurations. The selected models are fitted on all 5,316 development windows and frozen before the original D6 evaluation. These selection scores are development scores, separate from the test metrics.
 
 The execution order is:
 
