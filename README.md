@@ -52,7 +52,16 @@ data/
 
 Each CSV needs `data` and `label` columns. Each `data` cell is a Python-literal list of 50 strings, each containing nine whitespace-separated numbers. Labels are `NORMAL`, `DROWSY`, or `AGGRESSIVE`. Expected window counts are D1=965, D2=1,064, D3=1,089, D4=1,138, D5=1,060; total=5,316. The Average/Magnitude representations are not additional observations and are not loaded by Gradient Boosting.
 
-The repository does not contain a command that originally creates these `traindata50.csv` files. Supply the established local processed files; the sensitivity verification compares them exactly with rebuilt original recordings. A fresh clone plus raw recordings alone does not bootstrap this prerequisite.
+Generate these inputs directly from the original recordings; existing processed CSVs are not required:
+
+```text
+python -B src/prepare_inputs.py --uah-root "../UAH-DRIVESET-v1"
+python -B tests/verify_prepared_inputs.py
+```
+
+Repeat `--uah-root` for split copies, or set `UAH_DRIVESET_ROOT`. The default command processes only the exact 35 D1–D5 sessions and never enters D6 directories. It sorts sessions chronologically, retains the nine sensor columns and their source numeric tokens, maps NORMAL1/NORMAL2 to NORMAL, cuts non-overlapping 50-sample blocks within each session, and discards incomplete tails. No scaler, imputer, or other cross-window transformation is fitted. It writes `data/train/` and a local preprocessing manifest. Existing input files are never overwritten; use `--output-dir` to generate an independent copy.
+
+The reconstruction was verified against all archived input hashes: 5,316 development windows and, separately after model freezing, 895 final-test windows. All six CSVs match byte-for-byte, including the existing D6 clock reversal; timestamps are excluded from the model inputs. The verifier uses archived hashes, so it works without a second copy of the processed data. Rebuilding both splits took approximately 10 seconds on the recorded Intel Core i7-13700H CPU. Run `python -B tests/test_delivery_reproduction.py` for session boundaries, input validation, D6 exclusion, checkpoint gating, overwrite protection, and training-only baseline selection checks.
 
 For sensitivity and error reproduction, keep original recordings outside the repository:
 
@@ -250,6 +259,7 @@ The execution order is:
 python -B tests/test_final_test.py
 python -B -u src/final_test.py train --jobs 6
 python -B tests/verify_final_test_results.py --selection-only
+python -B src/prepare_inputs.py --split final --uah-root "../UAH-DRIVESET-v1"
 python -B tests/verify_d6_preprocessing.py
 python -B -u src/final_test.py evaluate
 python -B tests/verify_final_test_results.py
@@ -260,6 +270,16 @@ The preprocessing check finds sibling UAH-DriveSet directories or accepts repeat
 The training phase performs 151 RF fits and 11 GB fits (GB reuses staged predictions for its three estimator counts). It writes selection records and `results/final_test/frozen_protocol.json`, including parameter choices, input/source hashes, model hashes, versions and freeze time. Serialized models are local checkpoints under ignored `data/final_models/`. Only locally generated checkpoints matching the recorded hashes are loaded. The evaluation phase predicts D6 once with each model and saves `predictions.csv`, both confusion matrices, `per_class.csv`, `summary.json` and `report.txt` under `results/final_test/`. No tuning is performed on D6, and there is no across-driver SD for this single held-out driver.
 
 Existing frozen experiments and started evaluations are not overwritten. For an independent reproduction, retain the archived experiment and use a separate experimental copy with an empty `results/final_test/` directory and the same pinned environment and input data. Checkpoints are not committed with the repository; the hash verifier requires the original local checkpoints or a complete reproduced experiment with its own manifest. `tests/verify_final_test_results.py` is read-only: it checks all development selection scores, selected parameters, source/input/model hashes, freeze-before-test ordering, every test label and prediction, manual metric reconstruction, and exact sensor-window overlap between development and test data.
+
+The final preprocessing command creates `data/validation/D6validationdata50.csv` only after checking the frozen protocol and the hashes of both local model checkpoints. It does not unpickle models or make predictions. For an independent output directory, pass `--output-dir`; `--frozen-protocol` and `--model-dir` accept explicitly selected experiment locations. `python -B tests/verify_prepared_inputs.py --include-final` checks the archived six-file reconstruction after final inputs exist. In an independent rerun, retain a copy of the archived manifests if comparing against the original hashes.
+
+An additional training-majority reference can be regenerated without model inference:
+
+```text
+python -B src/final_test_baseline.py
+```
+
+It selects NORMAL from the D1–D5 training counts (2,272 / 1,636 / 1,408), then scores that fixed class against archived D6 labels. Accuracy is 0.4000 and macro-F1 is 0.1905. Outputs are separate under `results/final_test_baseline/`; the original RF/GB results and frozen files remain unchanged. This reference was added after the original final test and is explicitly identified as an archived-label calculation.
 
 ## Random Forest window-size sensitivity on D1–D5
 

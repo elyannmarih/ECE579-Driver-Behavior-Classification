@@ -1,0 +1,14 @@
+{
+  "verified": true,
+  "files_checked": 6,
+  "windows_checked": 6211,
+  "byte_identical_to_archived_inputs": true,
+  "sha256": {
+    "train/D1traindata50.csv": "4fbd3606c4c782ab6a641f092ebf47363b8f937e22f0ee2adcf8fed3b2227123",
+    "train/D2traindata50.csv": "2d8fb9cb24e0ee0495a29415534278a40948acafa9d30e97dc1697c0dbe85f88",
+    "train/D3traindata50.csv": "8b3302cdef0b59ab5063e0d9068f03d485ceac1884fd61d8bf3f5a4b9ceaa363",
+    "train/D4traindata50.csv": "c2c1c8665cca0a1df14575b2d08fb51bae73a06779e49f746242493f5ea54485",
+    "train/D5traindata50.csv": "608136b147d24b4dc165a8b81285a4d8c7a57cb96b6ac8723fba217e64fb45ae",
+    "validation/D6validationdata50.csv": "b332b646cd6f10436a4836a9a74551b8ebf6f8fe524085805ec835f5db3f8bd8"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": "Training-majority baseline",
+  "predicted_class": "NORMAL",
+  "selected_from": "D1-D5 class counts only",
+  "n_train": 5316,
+  "n_test": 895,
+  "class_order": [
+    "NORMAL",
+    "DROWSY",
+    "AGGRESSIVE"
+  ],
+  "training_class_counts": [
+    2272,
+    1636,
+    1408
+  ],
+  "metrics": {
+    "accuracy": 0.4,
+    "macro_f1": 0.19047619047619047
+  },
+  "test_predictions_rerun": false,
+  "description": "Added reference computed from archived D6 labels; RF and GB predictions unchanged.",
+  "input_sha256": {
+    "results/random_forest/confusion_matrix.csv": "7755345d24cd19ca92a5c81670f759a79a6c0fdf1acb4088ada3b37acf1ede70",
+    "results/final_test/predictions.csv": "a813ddef71b4e6a2952014e0fb0a0eb9c1897ad992e482ef0dd552336f6a2673"
+  }
+}
