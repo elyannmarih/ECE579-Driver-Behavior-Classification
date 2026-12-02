@@ -260,3 +260,28 @@ The preprocessing check finds sibling UAH-DriveSet directories or accepts repeat
 The training phase performs 151 RF fits and 11 GB fits (GB reuses staged predictions for its three estimator counts). It writes selection records and `results/final_test/frozen_protocol.json`, including parameter choices, input/source hashes, model hashes, versions and freeze time. Serialized models are local checkpoints under ignored `data/final_models/`. Only locally generated checkpoints matching the recorded hashes are loaded. The evaluation phase predicts D6 once with each model and saves `predictions.csv`, both confusion matrices, `per_class.csv`, `summary.json` and `report.txt` under `results/final_test/`. No tuning is performed on D6, and there is no across-driver SD for this single held-out driver.
 
 Existing frozen experiments and started evaluations are not overwritten. For an independent reproduction, retain the archived experiment and use a separate experimental copy with an empty `results/final_test/` directory and the same pinned environment and input data. Checkpoints are not committed with the repository; the hash verifier requires the original local checkpoints or a complete reproduced experiment with its own manifest. `tests/verify_final_test_results.py` is read-only: it checks all development selection scores, selected parameters, source/input/model hashes, freeze-before-test ordering, every test label and prediction, manual metric reconstruction, and exact sensor-window overlap between development and test data.
+
+## Random Forest window-size sensitivity on D1–D5
+
+This additional development study evaluates 2-, 5-, and 7-second windows using the same 35 recordings, session boundaries, incomplete-tail policy, and labels as the Gradient Boosting sensitivity experiment. It was added after the final five-second evaluation; it does not change the final models or use D6 to choose a window size.
+
+```text
+python -B tests/test_random_forest_window_sensitivity.py
+python -B -u src/random_forest_window_sensitivity.py --jobs 6
+python -B tests/verify_random_forest_window_sensitivity.py
+python -B src/compare_window_sensitivity_figures.py
+```
+
+Dataset discovery follows `UAH_DRIVESET_ROOT` or the sibling-directory convention used by `src/window_sensitivity.py`; the training command also accepts repeated `--uah-root` arguments. D6 directories, final-test input paths, and saved final-test artifacts are excluded. No processed arrays or original timestamps are exported.
+
+RF retains its 45 statistics in the original feature order, seed 42, and 30-candidate search space. For each window length, nested leave-one-driver-out evaluation selects parameters using only the four outer training drivers, refits on those four, and evaluates the fifth. The new 2- and 7-second evaluations require 605 fits each. The five-second result is reused byte-for-byte after verifying the saved predictions and confirming exact reconstruction of all 5,316 reference windows; it is not presented as a new fit.
+
+Outputs are separate under `results/random_forest/window_sensitivity/`: the fixed protocol and hashes, per-window selections and predictions, comparison table, per-driver and per-class metrics, paired differences from five seconds, verification results, and figures. Each completed window length is checkpointed. `--resume` requires unchanged source, inputs, search settings, and reference hashes; existing completed lengths are reused. Run the verifier after training to reconstruct all metrics and selected candidates, compare the window counts with GB, and retain only relevant environment fields from the shared hardware helper. The headline uncertainty is sample standard deviation across five drivers, not a confidence interval.
+
+| Window | Windows | Accuracy (mean ± SD) | Macro-F1 (mean ± SD) |
+| --- | ---: | ---: | ---: |
+| 2 seconds | 13,308 | 0.4963 ± 0.0607 | 0.4776 ± 0.0647 |
+| 5 seconds (verified reference) | 5,316 | 0.5423 ± 0.0971 | 0.5171 ± 0.1041 |
+| 7 seconds | 3,791 | 0.5316 ± 0.1292 | 0.5127 ± 0.1282 |
+
+Five seconds produced RF's highest mean macro-F1. Relative to five seconds, two seconds improved D1 but reduced D2–D5; seven seconds improved D2–D5 but reduced D1. These descriptive results do not establish a universally optimal window length. The new runs completed 1,210 fits in 24.70 wall-clock minutes with six search workers. Independent verification reconstructed all 22,415 saved predictions, 1,800 inner validation scores, and 450 candidate-selection records across the three sizes, and confirmed the five-second reference remained byte-identical. D6 was not accessed.

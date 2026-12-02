@@ -1,0 +1,105 @@
+{
+  "d6_used": false,
+  "new_fits": 1210,
+  "five_second_reference_reused": true,
+  "results": [
+    {
+      "window_seconds": 2,
+      "n_windows": 13308,
+      "runtime_seconds": 1141.5226186999353,
+      "fits": 605,
+      "reused_reference": false,
+      "accuracy_mean": 0.49625880469248757,
+      "accuracy_std": 0.06065413444902158,
+      "precision_mean": 0.49403202406554836,
+      "precision_std": 0.06327561689744716,
+      "recall_mean": 0.482653044351932,
+      "recall_std": 0.06311319605096045,
+      "macro_f1_mean": 0.47755168002137927,
+      "macro_f1_std": 0.06469858213691589
+    },
+    {
+      "window_seconds": 5,
+      "n_windows": 5316,
+      "fits": 0,
+      "runtime_seconds": 0,
+      "reused_reference": true,
+      "accuracy_mean": 0.5423257274645141,
+      "accuracy_std": 0.09710410990031025,
+      "precision_mean": 0.5442692126101664,
+      "precision_std": 0.10063433609171667,
+      "recall_mean": 0.5264504456568149,
+      "recall_std": 0.10174699722345854,
+      "macro_f1_mean": 0.517061128987266,
+      "macro_f1_std": 0.10412470983473851
+    },
+    {
+      "window_seconds": 7,
+      "n_windows": 3791,
+      "runtime_seconds": 340.47622970002703,
+      "fits": 605,
+      "reused_reference": false,
+      "accuracy_mean": 0.5316323342304972,
+      "accuracy_std": 0.12915238736983425,
+      "precision_mean": 0.5454337300022432,
+      "precision_std": 0.12472905285476725,
+      "recall_mean": 0.5176268943062465,
+      "recall_std": 0.1266071505443956,
+      "macro_f1_mean": 0.5127492122099288,
+      "macro_f1_std": 0.12818606769410426
+    }
+  ],
+  "paired_differences": [
+    {
+      "window_seconds": 2,
+      "driver": "D1",
+      "macro_f1_minus_5s": 0.01838634498533881
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D2",
+      "macro_f1_minus_5s": -0.07955021247762495
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D3",
+      "macro_f1_minus_5s": -0.02867289387493871
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D4",
+      "macro_f1_minus_5s": -0.0853222045511165
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D5",
+      "macro_f1_minus_5s": -0.02238827891109252
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D1",
+      "macro_f1_minus_5s": -0.0741872623391095
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D2",
+      "macro_f1_minus_5s": 0.0048839931410727955
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D3",
+      "macro_f1_minus_5s": 0.0201193230764124
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D4",
+      "macro_f1_minus_5s": 0.007447693485451934
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D5",
+      "macro_f1_minus_5s": 0.020176668749485815
+    }
+  ],
+  "dataset_citation": "Romera et al., UAH-DriveSet, ITSC 2016."
+}

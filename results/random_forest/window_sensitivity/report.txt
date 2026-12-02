@@ -1,0 +1,20 @@
+Random Forest window sensitivity: nested LODO on D1–D5
+Five-second reference reused after exact reconstruction and saved-result verification.
+D6 was not accessed; no final model or final-test result was changed.
+
+ window_seconds  n_windows  runtime_seconds  fits  reused_reference  accuracy_mean  accuracy_std  precision_mean  precision_std  recall_mean  recall_std  macro_f1_mean  macro_f1_std
+              2      13308      1141.522619   605             False       0.496259      0.060654        0.494032       0.063276     0.482653    0.063113       0.477552      0.064699
+              5       5316         0.000000     0              True       0.542326      0.097104        0.544269       0.100634     0.526450    0.101747       0.517061      0.104125
+              7       3791       340.476230   605             False       0.531632      0.129152        0.545434       0.124729     0.517627    0.126607       0.512749      0.128186
+
+ window_seconds driver  macro_f1_minus_5s
+              2     D1           0.018386
+              2     D2          -0.079550
+              2     D3          -0.028673
+              2     D4          -0.085322
+              2     D5          -0.022388
+              7     D1          -0.074187
+              7     D2           0.004884
+              7     D3           0.020119
+              7     D4           0.007448
+              7     D5           0.020177
