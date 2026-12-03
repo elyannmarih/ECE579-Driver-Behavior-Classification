@@ -1,0 +1,106 @@
+{
+  "d6_used": false,
+  "final_models_changed": false,
+  "new_fits": 1210,
+  "five_second_reference_reused": true,
+  "protocol_sha256": "eb68d41b6b1f2aa34d6d33e10e587f0cbd057d38b0eb006d635c102458056847",
+  "results": [
+    {
+      "window_seconds": 2,
+      "n_windows": 13308,
+      "fits": 605,
+      "runtime_seconds": 3645.0044589999598,
+      "reused_reference": false,
+      "accuracy_mean": 0.4845249849422588,
+      "accuracy_std": 0.05346758415631092,
+      "precision_mean": 0.46852468884860443,
+      "precision_std": 0.0774021581184147,
+      "recall_mean": 0.45579327282436805,
+      "recall_std": 0.061847482724463936,
+      "macro_f1_mean": 0.4455270885534824,
+      "macro_f1_std": 0.07208756885859711
+    },
+    {
+      "window_seconds": 5,
+      "n_windows": 5316,
+      "fits": 0,
+      "runtime_seconds": 0,
+      "reused_reference": true,
+      "accuracy_mean": 0.5265989698066297,
+      "accuracy_std": 0.0825665586063705,
+      "precision_mean": 0.5146982046419886,
+      "precision_std": 0.10258686760204239,
+      "recall_mean": 0.5002716424264192,
+      "recall_std": 0.08879729372363543,
+      "macro_f1_mean": 0.49149142494176895,
+      "macro_f1_std": 0.09865400671994075
+    },
+    {
+      "window_seconds": 7,
+      "n_windows": 3791,
+      "fits": 605,
+      "runtime_seconds": 1110.5700809999835,
+      "reused_reference": false,
+      "accuracy_mean": 0.5436271764945342,
+      "accuracy_std": 0.08993004344129041,
+      "precision_mean": 0.5465714453702045,
+      "precision_std": 0.10544705884297706,
+      "recall_mean": 0.5223203999067352,
+      "recall_std": 0.09118486055948578,
+      "macro_f1_mean": 0.5156722669755858,
+      "macro_f1_std": 0.09940876555781208
+    }
+  ],
+  "paired_differences": [
+    {
+      "window_seconds": 2,
+      "driver": "D1",
+      "macro_f1_minus_5s": 0.001281126876064409
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D2",
+      "macro_f1_minus_5s": -0.06534454022591474
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D3",
+      "macro_f1_minus_5s": -0.0569824313084667
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D4",
+      "macro_f1_minus_5s": -0.08181049968593851
+    },
+    {
+      "window_seconds": 2,
+      "driver": "D5",
+      "macro_f1_minus_5s": -0.026965337597177286
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D1",
+      "macro_f1_minus_5s": 0.011160539154961624
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D2",
+      "macro_f1_minus_5s": 0.02478789741628462
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D3",
+      "macro_f1_minus_5s": 0.031576992573519036
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D4",
+      "macro_f1_minus_5s": 0.014687891498576633
+    },
+    {
+      "window_seconds": 7,
+      "driver": "D5",
+      "macro_f1_minus_5s": 0.03869088952574251
+    }
+  ]
+}

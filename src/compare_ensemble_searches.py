@@ -1,5 +1,6 @@
 """Build the D1-D5 comparison with 30 search candidates per ensemble."""
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -13,6 +14,49 @@ OUTPUT = ROOT / 'results/ensemble_comparison'
 SOURCES = {'Random Forest': ROOT / 'results/random_forest',
            'Gradient Boosting': ROOT / 'results/gradient_boosting_random_search'}
 COLORS = ['#3B82F6', '#E77B24']
+
+
+def plot_baseline_comparison(ensembles):
+    """Show all five models using the saved, verified development scores."""
+    reference = ROOT / 'results/gradient_boosting/baseline_comparison.txt'
+    baseline_text = reference.read_text(encoding='utf-8')
+    rows = []
+    for label, prefix in [('Majority-class', 'Majority-class'),
+                          ('Acceleration threshold', 'Acceleration-threshold')]:
+        match = re.search(re.escape(prefix) + r':[^\n]*Macro-F1\s+([\d.]+)\s+\+/-\s+([\d.]+)', baseline_text)
+        if not match:
+            raise ValueError(f'Missing saved baseline: {prefix}')
+        rows.append(dict(model=label, macro_f1_mean=float(match[1]),
+                         macro_f1_sample_sd=float(match[2]), source=reference.relative_to(ROOT).as_posix()))
+    lr_path = ROOT / 'results/logistic_regression/lodo_folds.csv'
+    lr = pd.read_csv(lr_path)
+    assert sorted(lr.driver.tolist()) == [1, 2, 3, 4, 5]
+    rows.append(dict(model='Logistic Regression', macro_f1_mean=lr.macro_f1.mean(),
+                     macro_f1_sample_sd=lr.macro_f1.std(ddof=1), source=lr_path.relative_to(ROOT).as_posix()))
+    for row in ensembles.itertuples(index=False):
+        rows.append(dict(model=row.model, macro_f1_mean=row.macro_f1_mean,
+                         macro_f1_sample_sd=row.macro_f1_sample_sd,
+                         source=(SOURCES[row.model] / 'lodo_folds.csv').relative_to(ROOT).as_posix()))
+    data = pd.DataFrame(rows)
+    data.to_csv(OUTPUT / 'baseline_comparison.csv', index=False)
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    x = np.arange(5)
+    bars = ax.bar(x, data.macro_f1_mean, yerr=data.macro_f1_sample_sd,
+                  color=['#7c8b9b'] * 3 + COLORS, width=.64, capsize=5,
+                  error_kw={'elinewidth': 1.4})
+    ax.bar_label(bars, labels=[f'{v:.3f}' for v in data.macro_f1_mean],
+                 label_type='center', color='white', fontsize=16)
+    ax.set_xticks(x, ['Majority\nclass', 'Accel.\nthreshold', 'Logistic\nRegression',
+                      'Random\nForest', 'Gradient\nBoosting'], fontsize=15)
+    ax.set_ylim(0, .75)
+    ax.tick_params(axis='y', labelsize=14)
+    ax.set_title('Macro-F1: mean ± sample SD', fontsize=19, pad=12)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(axis='y', color='#dfe3e8', linewidth=.7)
+    ax.set_axisbelow(True)
+    fig.subplots_adjust(left=.08, right=.99, bottom=.18, top=.86)
+    fig.savefig(OUTPUT / 'baseline_comparison.png', dpi=180, facecolor='white')
+    plt.close(fig)
 
 
 def main():
@@ -31,6 +75,7 @@ def main():
         rows.append(row)
     table = pd.DataFrame(rows)
     table.to_csv(OUTPUT / 'model_comparison.csv', index=False)
+    plot_baseline_comparison(table)
     paired = pd.DataFrame({'driver': frames['Random Forest'].driver,
                            'random_forest_macro_f1': frames['Random Forest'].macro_f1,
                            'gradient_boosting_macro_f1': frames['Gradient Boosting'].macro_f1})
@@ -47,11 +92,13 @@ def main():
     fig.supxlabel('Mean and sample SD across five held-out drivers; nested LODO.', fontsize=9)
     fig.savefig(OUTPUT / 'model_comparison.png', dpi=180)
     plt.close(fig)
-    fig, ax = plt.subplots(figsize=(11.8, 4.5), layout='constrained')
+    fig, ax = plt.subplots(figsize=(11.8, 3.5), layout='constrained')
     for (name, frame), color in zip(frames.items(), COLORS):
         ax.plot(frame.driver, frame.macro_f1, marker='o', label=name, color=color)
-    ax.set(ylim=(0, 0.8), ylabel='Macro-F1', title='D1-D5: results by held-out driver')
-    ax.legend()
+    ax.set(ylim=(0, 0.8), ylabel='Macro-F1')
+    ax.tick_params(labelsize=13)
+    ax.yaxis.label.set_size(14)
+    ax.legend(fontsize=12)
     ax.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUTPUT / 'by_driver.png', dpi=180)
     plt.close(fig)
@@ -79,7 +126,9 @@ def main():
               'This experiment uses only D1-D5. The corresponding final comparison on D6 is saved separately in '
               '`results/final_test_random_search/`, using 30-candidate GB selection on D1-D5 and the unchanged RF model. '
               'D6 was previously evaluated with six-setting GB; the original results remain archived in `results/final_test/`. '
-              'Window-size and error analyses retain their documented six-setting GB reference configuration.']
+              'The window study in `results/gradient_boosting_random_search/window_sensitivity/` also uses 30 GB candidates. '
+              'The concrete error example in `results/gradient_boosting_random_search/error_analysis/` '
+              'uses saved held-out D5 predictions from the same 30-candidate GB procedure.']
     (OUTPUT / 'comparison.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
     print(table.to_string(index=False))
     print(paired.to_string(index=False))

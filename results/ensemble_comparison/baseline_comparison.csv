@@ -1,0 +1,6 @@
+model,macro_f1_mean,macro_f1_sample_sd,source
+Majority-class,0.1997,0.0034,results/gradient_boosting/baseline_comparison.txt
+Acceleration threshold,0.3672,0.0583,results/gradient_boosting/baseline_comparison.txt
+Logistic Regression,0.45064006135771606,0.07050697407348193,results/logistic_regression/lodo_folds.csv
+Random Forest,0.517061128987266,0.10412470983473851,results/random_forest/lodo_folds.csv
+Gradient Boosting,0.49149142494176895,0.09865400671994075,results/gradient_boosting_random_search/lodo_folds.csv

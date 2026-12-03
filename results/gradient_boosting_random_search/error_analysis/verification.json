@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "reference_predictions_checked": 1060,
+  "example_rows": [
+    342,
+    444,
+    288
+  ],
+  "feature_values_checked": 135,
+  "nearest_comparators_verified": true,
+  "training_tail_counts_verified": true,
+  "candidate_count": 30,
+  "new_model_fits": 0,
+  "d6_accessed": false
+}

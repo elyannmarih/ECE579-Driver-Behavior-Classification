@@ -1,0 +1,7 @@
+GB window sensitivity: 30 candidates, nested validation on D1-D5.
+Five-second results reused unchanged; D6 and final models excluded.
+
+ window_seconds  n_windows  fits  runtime_seconds  reused_reference  accuracy_mean  accuracy_std  precision_mean  precision_std  recall_mean  recall_std  macro_f1_mean  macro_f1_std
+              2      13308   605      3645.004459             False       0.484525      0.053468        0.468525       0.077402     0.455793    0.061847       0.445527      0.072088
+              5       5316     0         0.000000              True       0.526599      0.082567        0.514698       0.102587     0.500272    0.088797       0.491491      0.098654
+              7       3791   605      1110.570081             False       0.543627      0.089930        0.546571       0.105447     0.522320    0.091185       0.515672      0.099409

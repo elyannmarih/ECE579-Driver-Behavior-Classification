@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "predictions_checked": 22415,
+  "inner_scores_checked": 1800,
+  "candidate_records_checked": 450,
+  "raw_files_checked": 35,
+  "five_second_reference_byte_identical": true,
+  "same_rf_test_rows": true,
+  "same_rf_session_counts": true,
+  "d6_accessed": false
+}

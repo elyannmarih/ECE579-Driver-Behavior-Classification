@@ -31,4 +31,4 @@ The search runner requires an empty output directory. For a separate reproductio
 
 ## Evaluation scope
 
-This experiment uses only D1-D5. The corresponding final comparison on D6 is saved separately in `results/final_test_random_search/`, using 30-candidate GB selection on D1-D5 and the unchanged RF model. D6 was previously evaluated with six-setting GB; the original results remain archived in `results/final_test/`. Window-size and error analyses retain their documented six-setting GB reference configuration.
+This experiment uses only D1-D5. The corresponding final comparison on D6 is saved separately in `results/final_test_random_search/`, using 30-candidate GB selection on D1-D5 and the unchanged RF model. D6 was previously evaluated with six-setting GB; the original results remain archived in `results/final_test/`. The window study in `results/gradient_boosting_random_search/window_sensitivity/` also uses 30 GB candidates. The concrete error example in `results/gradient_boosting_random_search/error_analysis/` uses saved held-out D5 predictions from the same 30-candidate GB procedure.

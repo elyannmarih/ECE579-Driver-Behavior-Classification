@@ -1,0 +1,12 @@
+{
+  "created_at_utc": "2026-12-03T00:07:34.768415+00:00",
+  "jobs": 6,
+  "python_version": "3.13.2",
+  "numpy_version": "2.2.4",
+  "pandas_version": "3.0.2",
+  "sklearn_version": "1.8.0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "cpu_count": 20,
+  "git_commit": "65ba1cf35465860d4733cdd9f53b408f250dff42"
+}

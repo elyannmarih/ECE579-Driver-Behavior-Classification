@@ -32,7 +32,7 @@ python -m pip install -r requirements.txt
 
 Obtain UAH-DriveSet from the [official dataset page](https://www.robesafe.uah.es/personal/eduardo.romera/uah-driveset/), linked by the authors' [reader repository](https://github.com/Eromera/uah_driveset_reader). The dataset's own `LICENSE` governs the recordings; the reader software's license is separate.
 
-The inspected dataset license permits noncommercial research and teaching, requires attribution, and prohibits redistributing the dataset or modified copies. Only abstract derivatives that do not permit reconstruction may be distributed. Keep recordings, processed sample arrays, and source timestamps local. `data/` is ignored by Git. The error-analysis directory also ignores its full prediction CSV, timestamp-bearing example JSON, and runtime failure log. Do not force-add those files.
+The inspected dataset license permits noncommercial research and teaching, requires attribution, and prohibits redistributing the dataset or modified copies. Only abstract derivatives that do not permit reconstruction may be distributed. Keep recordings, processed sample arrays, and source timestamps local. `data/` is ignored by Git. The archived error-analysis directory also ignores its timestamp-bearing prediction CSV, local example JSON, and runtime failure log. Do not force-add those files. Current error-analysis outputs omit exact timestamps and sample traces.
 
 Dataset citation: E. Romera, L. M. Bergasa, and R. Arroyo, “Need data for driver behaviour analysis? Presenting the public UAH-DriveSet,” IEEE ITSC, 2016, pp. 387–392, [doi:10.1109/ITSC.2016.7795584](https://doi.org/10.1109/ITSC.2016.7795584).
 
@@ -117,9 +117,9 @@ The historical `results/random_forest_result.txt` is preserved, but its non-nest
 
 The saved-result verifier is read-only. It independently rebuilds metrics and the confusion matrix from every prediction, matches true labels and row order against the five development CSVs, checks all 600 inner scores and 150 candidate records, and verifies input/source hashes. Run it after generating the nested results.
 
-To regenerate the two slide charts, run `python -B src/random_forest_figures.py`. It reads the saved RF/GB folds and writes `results/random_forest/figures/{model-comparison.png,by-driver.png}`. Baseline values are the reference means/SDs documented in `results/gradient_boosting/baseline_comparison.txt`. The comparison chart includes sample-SD error bars; the per-driver chart shows RF and GB together.
+The archived charts from `python -B src/random_forest_figures.py` use the earlier GB results and write `results/random_forest/figures/{model-comparison.png,by-driver.png}`. Current presentation comparisons instead use `python -B src/compare_ensemble_searches.py`, described below, with both ensembles' 30-candidate results. Baseline means/SDs remain sourced from `results/gradient_boosting/baseline_comparison.txt`.
 
-## Gradient Boosting: six-setting reference analyses
+## Archived Gradient Boosting: six-setting analyses
 
 ```text
 python -B src/gradient_boosting.py
@@ -147,9 +147,36 @@ GB samples these model-specific ranges: 100–499 boosting stages; a log-uniform
 
 The runner writes only `results/gradient_boosting_random_search/` and refuses to overwrite an existing run. Use `--output-dir results/gradient_boosting_random_search_reproduction` for another run. Its dataset access guard permits only the five exact D1–D5 CSVs. Feature equivalence to RF is checked with `rtol=atol=1e-12`, allowing only floating-point reduction-order differences. Per-driver checkpoints, all 600 inner scores, all 150 candidate records, and all 5,316 outer predictions are saved. The independent verifier reconstructs every metric, checks candidate selection, confirms identical test rows to RF, and validates the hashes.
 
-The comparison command produces `results/ensemble_comparison/{model_comparison.csv,by_driver.csv,model_comparison.png,by_driver.png,comparison.md}`. Means are unweighted across drivers; error bars are sample SD, not confidence intervals. This development experiment does not read D6. The final-test workflow below evaluates the 30-candidate GB procedure on D6. The separate GB window-size/error analyses retain their six-configuration reference protocol and must not be attributed to the expanded search.
+The comparison command produces `results/ensemble_comparison/{model_comparison.csv,by_driver.csv,model_comparison.png,by_driver.png,comparison.md}` and the five-model slide chart `baseline_comparison.png` with its source table `baseline_comparison.csv`. Means are unweighted across drivers; error bars are sample SD, not confidence intervals. This development experiment does not read D6. The final-test workflow below evaluates the 30-candidate GB procedure on D6. The current window study also uses 30 configurations per ensemble. The concrete GB error example uses the saved D5 predictions from this same 30-candidate procedure.
 
-## Window-size sensitivity: 2, 5, and 7 seconds
+## Window-size comparison: 30 configurations per ensemble
+
+```text
+python -B tests/test_gradient_boosting_window_sensitivity.py
+python -B -u src/gradient_boosting_window_sensitivity.py --jobs 6
+python -B tests/verify_gradient_boosting_window_sensitivity.py
+python -B src/compare_window_searches.py
+```
+
+The current study uses the same fixed 30 GB candidates, seed 42, 45 feature definitions, nested driver folds and macro-F1 selection as the primary five-second comparison. For both RF and GB, parameter selection is repeated inside each outer training fold at each duration. It compares 20-, 50- and 70-sample windows from the same 35 D1–D5 sessions, with incomplete session tails discarded. The resulting counts are 13,308, 5,316 and 3,791 windows. GB's verified five-second results are copied byte-for-byte; only seven- and two-second GB models are newly fitted, requiring 1,200 inner fits and ten refits. RF's verified window results are reused unchanged.
+
+The GB runner blocks D6 inputs, final-model checkpoints and final-test artifacts. It confirms exact five-second reconstruction, identical raw recordings to the RF window study, equal features after column reordering, and identical test rows and labels at every duration. This is a development sensitivity study: five seconds remains the final-model window, and no D6 result or model is changed.
+
+Outputs are under `results/gradient_boosting_random_search/window_sensitivity/`, including the fixed candidate protocol, source/input hashes, per-driver checkpoints, all selection scores and predictions, comparison tables and paired differences. Existing output is protected; `--resume` preserves complete window lengths after checking the unchanged protocol and reference. An interrupted partial window is recomputed. Use `--output-dir` for a separate run; the verifier targets the default delivered directory. Dataset discovery follows the existing sibling-directory convention or `UAH_DRIVESET_ROOT`; repeated `--uah-root` arguments are supported.
+
+The independent verifier reconstructs all 22,415 predictions, 1,800 inner scores and 450 candidate records across the three durations, verifies five-second file identity, and compares window counts and test rows with RF. `compare_window_searches.py` requires verified results and writes the six-row comparison table, mean/SD chart and per-driver chart under `results/ensemble_comparison/window_sensitivity/`. Original six-setting GB sensitivity outputs remain archived in their original folder.
+
+Verified macro-F1 results (unweighted mean ± sample SD across five drivers):
+
+| Window | Random Forest | Gradient Boosting |
+|---|---:|---:|
+| 2 seconds | 0.4776 ± 0.0647 | 0.4455 ± 0.0721 |
+| 5 seconds | 0.5171 ± 0.1041 | 0.4915 ± 0.0987 |
+| 7 seconds | 0.5127 ± 0.1282 | 0.5157 ± 0.0994 |
+
+RF's highest mean occurred at five seconds; GB's occurred at seven seconds. Relative to five seconds, two seconds improved D1 slightly for GB and reduced D2–D5; seven seconds improved all five GB scores. RF improved D2–D5 at seven seconds but declined on D1. Window length changes both temporal aggregation and the number of training examples, so these descriptive results do not establish a universally optimal duration. The two new GB runs completed 1,210 fits in 79.26 evaluation wall-clock minutes with six workers. Independent verification passed, and all 34 protected final-result/model files remained unchanged. The final five-second models and D6 results are unchanged.
+
+## Archived window-size sensitivity: six-setting GB
 
 Replace the example root with the actual local dataset directory:
 
@@ -173,7 +200,20 @@ python -B src/window_sensitivity.py --uah-root "../UAH-DRIVESET-v1" --verify-onl
 
 This command writes local processed arrays **and overwrites** `results/gradient_boosting/window_sensitivity/verification.json`. For a read-only verification of the existing setup, use the tests below instead.
 
-## D5 misclassification reproduction
+## Current D5 error analysis: 30-candidate Gradient Boosting
+
+```text
+python -B src/gradient_boosting_error_analysis.py
+python -B tests/verify_gradient_boosting_error_analysis.py
+```
+
+This analysis uses the verified five-second predictions from `results/gradient_boosting_random_search/`, without fitting another model or accessing D6. It reconstructs D1–D5 windows and features, then selects the first DROWSY-to-AGGRESSIVE error in D5 CSV order. Correctly predicted DROWSY and AGGRESSIVE comparators are the closest examples on the same road type in all 45 features, divided by population standard deviations from D1–D4. Scaling is for descriptive comparison only.
+
+The selected error is row 342; the correct comparators are rows 444 and 288 (zero-based). Their filtered lateral means are −0.41016, −0.27762 and −0.03434 g. Four of the 4,256 D1–D4 training windows have an equally negative lateral mean; all four are labeled AGGRESSIVE. This is a feature/label association, not a causal explanation of the model. DROWSY is a session label rather than a measurement of momentary sleepiness.
+
+The held-out D5 model was selected from 30 candidates using only D1–D4: 354 stages, learning rate 0.08471354625326555, depth 1, all features, minimum leaf size 2, minimum split size 8, and subsample 0.85. Its 202 DROWSY-to-AGGRESSIVE errors and all 1,060 predictions match the saved primary run. Outputs under `results/gradient_boosting_random_search/error_analysis/` include selected examples, abstract features, prediction references, verification, a six-feature report figure, and a single-feature slide figure. Independent verification checks all three examples, 135 feature values, comparator selection, training counts, parameter provenance and reference hashes. Original recordings, sample traces and exact timestamps are not exported.
+
+## Archived D5 misclassification reproduction: six-setting GB
 
 ```text
 python -B results/gradient_boosting/error_analysis/reproduce_d5_error.py --uah-root "../UAH-DRIVESET-v1"
@@ -181,7 +221,7 @@ python -B results/gradient_boosting/error_analysis/reproduce_d5_error.py --uah-r
 
 The command verifies D1–D5 recordings and features, then reruns only the D5 outer fold: eight training-driver inner fits and one final fit. It checks the original D5 metrics, all 24 inner scores, and the confusion matrix. The selected window and comparisons follow the deterministic rule recorded in `selected_examples.json`. Outputs remain under `results/gradient_boosting/error_analysis/`; source timestamp endpoints are kept only in ignored local evidence. No per-sample sensor arrays or reconstructive signal plots are exported.
 
-## Regenerate figures without training or raw data
+## Regenerate archived six-setting figures without training or raw data
 
 ```text
 python -B src/reproduce_figures.py --verify
