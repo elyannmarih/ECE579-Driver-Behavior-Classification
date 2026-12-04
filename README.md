@@ -2,6 +2,46 @@
 
 Technical reproduction instructions for the majority-class baseline, acceleration-threshold baseline, Logistic Regression, Random Forest, Gradient Boosting, window-size sensitivity experiments, and D5 error analysis. Development workflows use D1–D5 only. The separate final-test workflow below evaluates frozen RF and GB models on D6.
 
+## Supplementary evaluations
+
+These post-presentation diagnostics supplement the primary five-second results; they do not replace the original searches, tune on D6, or change the reported ensemble predictions. D6 had already been inspected. The report includes the additions; the delivered presentation is unchanged.
+
+### ROC, precision–recall, and conditional uncertainty
+
+```text
+python -B tests/test_supplementary_evaluation.py
+python -B src/supplementary_evaluation.py all
+python -B tests/verify_supplementary_evaluation.py
+```
+
+The recovery phase refits only the ten saved outer-fold ensemble configurations, using their original seed and feature order. It verifies every hard prediction against the primary results. D6 probabilities come from the hashed frozen ensemble checkpoints, without refitting. Original recordings are required to verify session boundaries against every processed sample string. Dataset discovery follows the sibling-directory/`--uah-root` convention below. Existing probability artifacts are protected; use `analyze` to regenerate only metrics/figures or a fresh `--output-dir` for a new recovery.
+
+Outputs in `results/supplementary_evaluation/` include anonymized per-window class probabilities, per-driver/per-class ROC-AUC and average precision (AP), curve coordinates, six ROC/PR figures, and the D1–D5 graph with conditional 95% intervals. ROC uses one-vs-rest labels. AP is the non-interpolated precision–recall summary, not trapezoidal PR area. Macro scores average three classes within each driver, then give the five development drivers equal weight; probabilities from different outer models are not pooled into one ranking.
+
+The intervals use 5,000 paired circular-block resamples within each recorded trip, preserving each trip length and class mix. The primary block is six five-second windows (30 nominal seconds); three and twelve windows (15/60 seconds) provide sensitivity checks. Blocks wrap only within their own trip. The 30-second choice is a pre-analysis heuristic, not an estimated dependence horizon. These exploratory percentile intervals are conditional on fixed models, recorded trips and short-range/local-stationarity assumptions. They exclude training, between-trip and new-driver uncertainty; they do not establish statistical superiority or correct session-label errors. D6 nominal durations inherit its documented timestamp anomaly. See `analysis_protocol.json` for the complete interpretation.
+
+Metric definitions: [multiclass ROC](https://scikit-learn.org/stable/auto_examples/model_selection/plot_roc.html), [precision–recall](https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html), and [time-series bootstrap](https://bashtage.github.io/arch/doc/bootstrap/timeseries-bootstraps.html).
+
+### Logistic Regression on D6
+
+```text
+python -B tests/test_logistic_regression_final_test.py
+python -B src/logistic_regression_final_test.py train
+python -B src/logistic_regression_final_test.py evaluate
+python -B src/logistic_regression_final_test.py verify
+```
+
+The original six configurations undergo five-fold driver validation using D1–D5 only. StandardScaler is fitted inside each training fold. Selection chooses C=0.1 with balanced class weights; the pipeline is refitted on all five drivers and frozen before the separate D6 evaluation. Outputs are in `results/logistic_regression_final_test/`; the local checkpoint remains under ignored `data/`. D6 accuracy is 0.4793 and macro-F1 is 0.4742. Both ensembles retain higher D6 macro-F1. Existing runs are protected; fresh output/model directories are required to repeat selection. This supplementary baseline result is not a new untouched holdout experiment.
+
+### Training versus held-out performance
+
+```text
+python -B tests/test_train_test_diagnostics.py
+python -B src/train_test_diagnostics.py
+```
+
+The diagnostics reuse selected configurations for Random Forest, Gradient Boosting and Logistic Regression, reproduce their held-out development scores, and record training resubstitution scores for the same fitted models. Final-model diagnostics use the frozen ensemble checkpoints and existing D6 predictions; the supplementary Logistic Regression final training/test scores remain in its separate summary. Outputs are in `results/train_test_diagnostics/`. A positive training-minus-test gap measures a generalization gap; it does not separate overfitting from changes in drivers, vehicles or roads. Training scores are descriptive and are not new model-selection criteria.
+
 ## Environment
 
 Run commands from the repository root. The recorded experiments used Python **3.13.2**. Create an environment and install the existing pins:

@@ -1,0 +1,40 @@
+{
+  "created_at_utc": "2026-12-03T23:49:20.544658+00:00",
+  "n_replicates": 5000,
+  "random_seed": 42,
+  "bootstrap": "Within-trip circular block bootstrap; paired model resamples; percentile 2.5/97.5.",
+  "primary_block_windows": 6,
+  "sensitivity_block_windows": [
+    3,
+    6,
+    12
+  ],
+  "block_choice": "30 nominal seconds specified before diagnostics; heuristic, not an estimated dependence horizon. Sensitivity: 15 and 60 seconds.",
+  "limitations": "Exploratory approximate intervals conditional on fixed models, recorded trips and class mix. No refitting or trip/driver resampling; not uncertainty for new drivers or a test of universal superiority. Circular wrapping joins each trip end to its own start. Local stationarity/short-range dependence are assumptions; longer-range dependence and session-label errors are not quantified. D6 nominal time includes the documented timestamp anomaly.",
+  "probability_metrics": "One-vs-rest ROC-AUC and average precision (AP, non-interpolated PR summary). Macro average over classes per driver, then equal-driver mean/sample SD on D1-D5; no pooled cross-fold ranking.",
+  "no_threshold_selection": true,
+  "no_hyperparameter_selection": true,
+  "primary_results_unchanged": true,
+  "source_sha256_lf": "18a9d528eae39413c4070235b55aa4e5778d0227130895cbc322bace1ff50872",
+  "probabilities_sha256": "60a4720b5fb8739b814fd8de84ca032be76ff348e8969593b34225b8c0c5dda2",
+  "summary": [
+    {
+      "model": "Random Forest",
+      "development_roc_auc_mean": 0.6970370808858568,
+      "development_roc_auc_sd": 0.09438231509514683,
+      "development_ap_mean": 0.5326738201867133,
+      "development_ap_sd": 0.11892294509804163,
+      "d6_macro_roc_auc": 0.7423869591689791,
+      "d6_macro_ap": 0.5844266239650936
+    },
+    {
+      "model": "Gradient Boosting",
+      "development_roc_auc_mean": 0.6901124658278824,
+      "development_roc_auc_sd": 0.09144942754527967,
+      "development_ap_mean": 0.5200566396016559,
+      "development_ap_sd": 0.1100011905997909,
+      "d6_macro_roc_auc": 0.7537624313160359,
+      "d6_macro_ap": 0.6125302142346812
+    }
+  ]
+}

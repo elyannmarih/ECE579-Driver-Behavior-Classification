@@ -1,0 +1,55 @@
+{
+  "model": "Logistic Regression",
+  "test_driver": "D6",
+  "evaluated_at_utc": "2026-12-03T23:46:06.941984+00:00",
+  "n_test": 895,
+  "n_train": 5316,
+  "metrics": {
+    "accuracy": 0.4793296089385475,
+    "precision": 0.49531113801009136,
+    "recall": 0.5138685963049907,
+    "macro_f1": 0.4742375186739906,
+    "f1_NORMAL": 0.5467836257309941,
+    "f1_DROWSY": 0.41637010676156583,
+    "f1_AGGRESSIVE": 0.45955882352941174
+  },
+  "class_order": [
+    "NORMAL",
+    "DROWSY",
+    "AGGRESSIVE"
+  ],
+  "class_counts": {
+    "NORMAL": 358,
+    "DROWSY": 356,
+    "AGGRESSIVE": 181
+  },
+  "selected_parameters": {
+    "C": 0.1,
+    "class_weight": "balanced"
+  },
+  "selection_macro_f1": 0.4603406575456268,
+  "training_metrics": {
+    "accuracy": 0.5669676448457487,
+    "precision": 0.5606691975933648,
+    "recall": 0.5646969948068793,
+    "macro_f1": 0.5622327954421525,
+    "f1_NORMAL": 0.6018058690744921,
+    "f1_DROWSY": 0.5355392156862745,
+    "f1_AGGRESSIVE": 0.549353301565691
+  },
+  "training_driver_mean_macro_f1": 0.5554036495539542,
+  "training_wall_seconds": 12.75482229993213,
+  "evaluation_wall_seconds": 0.3914638999849558,
+  "frozen_protocol_sha256": "ce631e4fbe37fc9a8189a539dd7f52572d1af84315ee96de34858252bc631e4f",
+  "model_sha256": "5ec0d5ea0b3b0267a3ecd70e85f38187f124d7b5433ad22ffd4332bdd47af09f",
+  "test_input_sha256": "b332b646cd6f10436a4836a9a74551b8ebf6f8fe524085805ec835f5db3f8bd8",
+  "source_sha256_lf": {
+    "src/logistic_regression_final_test.py": "b7ca2fc6c4c67d85dfcceec650b67193a60b8c9814a58d6527235e5551826d2e",
+    "src/logistic_regression.py": "5636ecf7e09cc8009e39a15a09359cdacb22307921af9f28d713b03d98ee13dc",
+    "src/gradient_boosting.py": "99f0f8fe0fb11416e0ac68cb10d4d57e1ac0d7472147266089767319527fc293"
+  },
+  "prior_d6_evaluation": true,
+  "d6_used_for_selection": false,
+  "all_fits_converged": true,
+  "interpretation": "Supplementary baseline evaluation after the presentation. D6 had already been inspected for the ensemble comparison. The existing six Logistic Regression configurations were selected using D1-D5 only, then the pipeline was frozen before D6 prediction. No threshold or hyperparameter was adjusted using D6. One test driver does not establish performance across new drivers."
+}

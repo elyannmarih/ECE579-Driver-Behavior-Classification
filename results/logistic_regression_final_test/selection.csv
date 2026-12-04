@@ -1,0 +1,7 @@
+C,class_weight,mean_inner_macro_f1,selected
+0.1,none,0.4436558960778581,False
+0.1,balanced,0.4603406575456268,True
+1.0,none,0.446011938992696,False
+1.0,balanced,0.45736282957784535,False
+10.0,none,0.44526641910164305,False
+10.0,balanced,0.4555693306319958,False

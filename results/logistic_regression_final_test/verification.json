@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "windows": 895,
+  "fits": 31,
+  "probabilities_reproduced": true,
+  "metrics_reconstructed": true,
+  "train_validation_driver_isolation": true,
+  "training_scaler_audits_passed": true,
+  "frozen_model_unchanged": true,
+  "source_and_input_hashes_unchanged": true
+}

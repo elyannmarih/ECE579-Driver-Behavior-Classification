@@ -1,0 +1,8 @@
+Supplementary Logistic Regression evaluation on D6
+
+Supplementary baseline evaluation after the presentation. D6 had already been inspected for the ensemble comparison. The existing six Logistic Regression configurations were selected using D1-D5 only, then the pipeline was frozen before D6 prediction. No threshold or hyperparameter was adjusted using D6. One test driver does not establish performance across new drivers.
+
+Selected C=0.1, class_weight=balanced.
+D1-D5 selection macro-F1: 0.460341
+D6 accuracy: 0.479330; macro-F1: 0.474238
+Training scores are in-sample diagnostics, not independent validation scores.

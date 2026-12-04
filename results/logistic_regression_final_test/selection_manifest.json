@@ -1,0 +1,60 @@
+{
+  "created_at_utc": "2026-12-03T23:45:42.542999+00:00",
+  "train_drivers": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "configurations": [
+    {
+      "C": 0.1,
+      "class_weight": null
+    },
+    {
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    {
+      "C": 1.0,
+      "class_weight": null
+    },
+    {
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    {
+      "C": 10.0,
+      "class_weight": null
+    },
+    {
+      "C": 10.0,
+      "class_weight": "balanced"
+    }
+  ],
+  "validation_folds": 5,
+  "n_validation_fits": 30,
+  "n_final_refits": 1,
+  "selection_rule": "Maximum unweighted mean driver-validation macro-F1; stop on an exact tie.",
+  "prior_d6_evaluation": true,
+  "d6_used_for_selection": false,
+  "source_sha256_lf": {
+    "src/logistic_regression_final_test.py": "b7ca2fc6c4c67d85dfcceec650b67193a60b8c9814a58d6527235e5551826d2e",
+    "src/logistic_regression.py": "5636ecf7e09cc8009e39a15a09359cdacb22307921af9f28d713b03d98ee13dc",
+    "src/gradient_boosting.py": "99f0f8fe0fb11416e0ac68cb10d4d57e1ac0d7472147266089767319527fc293"
+  },
+  "input_sha256": {
+    "data/train/D1traindata50.csv": "4fbd3606c4c782ab6a641f092ebf47363b8f937e22f0ee2adcf8fed3b2227123",
+    "data/train/D2traindata50.csv": "2d8fb9cb24e0ee0495a29415534278a40948acafa9d30e97dc1697c0dbe85f88",
+    "data/train/D3traindata50.csv": "8b3302cdef0b59ab5063e0d9068f03d485ceac1884fd61d8bf3f5a4b9ceaa363",
+    "data/train/D4traindata50.csv": "c2c1c8665cca0a1df14575b2d08fb51bae73a06779e49f746242493f5ea54485",
+    "data/train/D5traindata50.csv": "608136b147d24b4dc165a8b81285a4d8c7a57cb96b6ac8723fba217e64fb45ae"
+  },
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.2.4",
+    "pandas": "3.0.2",
+    "sklearn": "1.8.0"
+  }
+}

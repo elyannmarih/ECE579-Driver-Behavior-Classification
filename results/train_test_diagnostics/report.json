@@ -1,0 +1,195 @@
+{
+  "scope": "Supplementary fixed-model training-versus-held-out diagnostics",
+  "created_at_utc": "2026-12-03T23:49:30.109914+00:00",
+  "class_order": [
+    "NORMAL",
+    "DROWSY",
+    "AGGRESSIVE"
+  ],
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.2.4",
+    "pandas": "3.0.2",
+    "scipy": "1.16.2",
+    "sklearn": "1.8.0"
+  },
+  "development_means": [
+    {
+      "model": "Random Forest",
+      "train_accuracy": 0.9128068863557278,
+      "test_accuracy": 0.5423257274645141,
+      "accuracy_gap": 0.3704811588912137,
+      "train_macro_f1": 0.9124634766837774,
+      "test_macro_f1": 0.5170611289872661,
+      "macro_f1_gap": 0.3954023476965113
+    },
+    {
+      "model": "Gradient Boosting",
+      "train_accuracy": 0.8544676232623916,
+      "test_accuracy": 0.5265989698066298,
+      "accuracy_gap": 0.3278686534557618,
+      "train_macro_f1": 0.8514881694230892,
+      "test_macro_f1": 0.49149142494176895,
+      "macro_f1_gap": 0.35999674448132024
+    },
+    {
+      "model": "Logistic Regression",
+      "train_accuracy": 0.5770876760782101,
+      "test_accuracy": 0.474049404649597,
+      "accuracy_gap": 0.10303827142861306,
+      "train_macro_f1": 0.5682197601707293,
+      "test_macro_f1": 0.45064006135771617,
+      "macro_f1_gap": 0.11757969881301307
+    }
+  ],
+  "final_models": [
+    {
+      "model": "Random Forest",
+      "model_key": "random_forest",
+      "driver": "D6",
+      "scope": "final_frozen_model",
+      "n_train": 5316,
+      "n_test": 895,
+      "train_accuracy": 0.9503386004514672,
+      "train_macro_f1": 0.9500668153276691,
+      "test_accuracy": 0.5597765363128492,
+      "test_macro_f1": 0.5486852136314502,
+      "accuracy_gap": 0.39056206413861805,
+      "macro_f1_gap": 0.40138160169621895,
+      "parameters": "{\"class_weight\": \"balanced\", \"max_depth\": 14, \"max_features\": 0.5, \"min_samples_leaf\": 4, \"min_samples_split\": 6, \"n_estimators\": 363}"
+    },
+    {
+      "model": "Gradient Boosting",
+      "model_key": "gradient_boosting",
+      "driver": "D6",
+      "scope": "final_frozen_model",
+      "n_train": 5316,
+      "n_test": 895,
+      "train_accuracy": 0.8831828442437923,
+      "train_macro_f1": 0.882561014545081,
+      "test_accuracy": 0.5865921787709497,
+      "test_macro_f1": 0.5766068589798571,
+      "accuracy_gap": 0.29659066547284263,
+      "macro_f1_gap": 0.3059541555652239,
+      "parameters": "{\"learning_rate\": 0.030710573677773714, \"max_depth\": 5, \"max_features\": \"log2\", \"min_samples_leaf\": 3, \"min_samples_split\": 9, \"n_estimators\": 288, \"subsample\": 0.7}"
+    }
+  ],
+  "comparison_direction": "gap = training score minus held-out score",
+  "no_new_hyperparameter_selection": true,
+  "development_refits": 15,
+  "final_model_refits": 0,
+  "verification": [
+    {
+      "model": "Random Forest",
+      "driver": "D1",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Random Forest",
+      "driver": "D2",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Random Forest",
+      "driver": "D3",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Random Forest",
+      "driver": "D4",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Random Forest",
+      "driver": "D5",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Gradient Boosting",
+      "driver": "D1",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Gradient Boosting",
+      "driver": "D2",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Gradient Boosting",
+      "driver": "D3",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Gradient Boosting",
+      "driver": "D4",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Gradient Boosting",
+      "driver": "D5",
+      "match": "exact per-window labels and metrics"
+    },
+    {
+      "model": "Logistic Regression",
+      "driver": "D1",
+      "match": "exact per-driver confusion matrix and metrics"
+    },
+    {
+      "model": "Logistic Regression",
+      "driver": "D2",
+      "match": "exact per-driver confusion matrix and metrics"
+    },
+    {
+      "model": "Logistic Regression",
+      "driver": "D3",
+      "match": "exact per-driver confusion matrix and metrics"
+    },
+    {
+      "model": "Logistic Regression",
+      "driver": "D4",
+      "match": "exact per-driver confusion matrix and metrics"
+    },
+    {
+      "model": "Logistic Regression",
+      "driver": "D5",
+      "match": "exact per-driver confusion matrix and metrics"
+    }
+  ],
+  "frozen_model_sha256": {
+    "Random Forest": "db9370f522faacc9ccb3dcbca55b2736798b4ce1088e57ba989b538d2ceae3b1",
+    "Gradient Boosting": "337fbcbbbd6c53f2ee14954f5c2c2dd1e4a1043608d4fe138bbde7bf6242b1a5"
+  },
+  "source_artifacts_unchanged": true,
+  "source_sha256": {
+    "results/random_forest/summary.json": "7e30ed813b1070a9fbbaf512a7e41c1a87b88081b7196395d02ddb5ebab28869",
+    "results/random_forest/hyperparameter_selection.csv": "b6c6d3ac2f0859023998cf3c8f2c190f1e69f2f67b8f97b1a4e0feea14b1b8c9",
+    "results/random_forest/lodo_folds.csv": "dcdd29d42ff356cff3ef2554146713e27a67bb21ab17e540059bc6a356677db3",
+    "results/random_forest/predictions.csv": "1f882cb399d676c7704c2f986c5c9ddac57fa011dfcd28b8bd35e1605b822cab",
+    "results/gradient_boosting_random_search/summary.json": "631c206693622553a221051e9adbb1fd778914074b69adaf97e507e0f5be077d",
+    "results/gradient_boosting_random_search/hyperparameter_selection.csv": "cd9efba0a44d85d9bba48eee470b119bba68ba9c2b007a87d5d992f00152e11d",
+    "results/gradient_boosting_random_search/lodo_folds.csv": "4cf7428a96255387809fcb6f688e9a6313d65180d1dac33f96c68d613b4af1aa",
+    "results/gradient_boosting_random_search/predictions.csv": "4699ef360688e4d233d528a69569503d8a9a8b4ef75759bd5c00a1a92996d1ae",
+    "results/logistic_regression/summary.json": "24c831dee1ac14210cf3d0ba46f8a8d08701abd1ed12f0c7c647b064767aa6dc",
+    "results/logistic_regression/hyperparameter_selection.csv": "9f12d5977853cefc8b166a153298bf29874ddb50258b54518dbd820b858bbdbb",
+    "results/logistic_regression/lodo_folds.csv": "f47e6ebf21226989e8fa9ab0b00592e60c7eb5884e06bbc0e603c0cde33da88a",
+    "results/logistic_regression/driver_confusion.csv": "25e04322fc3a4916a064a9b3a21e55848f3e9387a0c7c60956353c88589c6658",
+    "results/gradient_boosting_random_search/search_manifest.json": "636648186cc84440aa3c90edb3b9e50398a24ec1c09668e797092a7b32000b79",
+    "results/final_test/frozen_protocol.json": "60d54f7b6c196ce908bfe230b8a63620fc9054ef65bbf27b9ceda32a29e98173",
+    "results/final_test_random_search/frozen_protocol.json": "e9aa619678586150b64c9cc281af4ff6dab989e4ea46d375613f48ca0f74402e",
+    "results/final_test_random_search/predictions.csv": "78729d23722abfbda98304bd31bce22e1b4f459a531864391296bfb79d0cdb7e",
+    "src/random_forest.py": "1955ed6ae12b0eb5f97b9b1386f2f99f29281f1eef39e4d74067f85c74103572",
+    "src/gradient_boosting.py": "9ac918e79bca443fb067abe225d1cd159145b87e53587f45f57930ecd8bccaa7",
+    "src/gradient_boosting_random_search.py": "ac2088bb18c3cf5ea8756197b6d7990c55c21e49bc98e78c6ee39c8f08c4cc65",
+    "src/logistic_regression.py": "22928728c8aa33ac85844df87f46ff0e30499dadc5e8e32eca0754ece2c0d71e",
+    "src/final_test.py": "3a7f8e7b965051121502fa3baa0cc5196ff1ed423a4a736d9923ff6672ff4916",
+    "data/train/D1traindata50.csv": "4fbd3606c4c782ab6a641f092ebf47363b8f937e22f0ee2adcf8fed3b2227123",
+    "data/train/D2traindata50.csv": "2d8fb9cb24e0ee0495a29415534278a40948acafa9d30e97dc1697c0dbe85f88",
+    "data/train/D3traindata50.csv": "8b3302cdef0b59ab5063e0d9068f03d485ceac1884fd61d8bf3f5a4b9ceaa363",
+    "data/train/D4traindata50.csv": "c2c1c8665cca0a1df14575b2d08fb51bae73a06779e49f746242493f5ea54485",
+    "data/train/D5traindata50.csv": "608136b147d24b4dc165a8b81285a4d8c7a57cb96b6ac8723fba217e64fb45ae",
+    "data/validation/D6validationdata50.csv": "b332b646cd6f10436a4836a9a74551b8ebf6f8fe524085805ec835f5db3f8bd8"
+  },
+  "diagnostic_source_sha256_lf": "405ec069ceed2819ecff0ac4148d255830ff99b6d472b43da302b9933e829886",
+  "runtime_seconds": 214.61398849997204,
+  "interpretation": "Training scores are resubstitution scores on the fitted training rows; held-out scores use excluded drivers. Positive gaps are consistent with overfitting and/or cross-driver distribution shift, not proof that either alone caused the errors. Small gaps do not prove absence of overfitting or establish underfitting. No hyperparameters were retuned. D6 had already been inspected; these are descriptive supplementary diagnostics, not a fresh holdout test."
+}
